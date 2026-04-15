@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아이 그림 AI 분석 앱</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .sub {
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    input, textarea, button, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d6deeb;
+      font-size: 15px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #4f7cff;
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.12);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .button-row button {
+      width: auto;
+      min-width: 160px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .primary {
+      background: #4f7cff;
+      color: white;
+    }
+
+    .secondary {
+      background: #eef2ff;
+      color: #2949b6;
+    }
+
+    .danger {
+      background: #ffe9e9;
+      color: #b42318;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f3f7ff;
+      color: #2446a8;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .preview-wrap {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .preview-wrap img {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 16px;
+      border: 1px solid #e5eaf3;
+      display: block;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .result-box {
+      background: #f8fbff;
+      border: 1px solid #dbe7ff;
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 180px;
+    }
+
+    .result-box p {
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .history-item {
+      border: 1px solid #e5eaf3;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #2949b6;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .history-image {
+      margin: 14px 0;
+    }
+
+    .history-image img {
+      width: 180px;
+      border-radius: 14px;
+      border: 1px solid #e5eaf3;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .history-box {
+      background: #f8fbff;
+      border: 1px solid #e7eefb;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .empty {
+      text-align: center;
+      color: #666;
+      padding: 30px 0;
+    }
+
+    @media (max-width: 800px) {
+      .grid, .result-grid, .history-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>아이 그림 AI 분석 앱</h1>
+      <p class="sub">
+        아이 그림을 업로드하면 AI가 그림 설명, 감정/표현 포인트, 부모 코멘트를 생성하고
+        결과를 성장 기록으로 저장합니다.
+      </p>
+
+      <div class="grid">
+        <div>
+          <label for="childName">아이 이름</label>
+          <input type="text" id="childName" placeholder="예: 하율" />
+        </div>
+
+        <div>
+          <label for="childAge">아이 나이</label>
+          <input type="text" id="childAge" placeholder="예: 5세" />
+        </div>
+
+        <div class="full">
+          <label for="drawingTitle">그림 제목 또는 상황</label>
+          <input type="text" id="drawingTitle" placeholder="예: 가족 그림, 바다 여행 그림" />
+        </div>
+
+        <div class="full">
+          <label for="imageInput">그림 사진 업로드</label>
+          <input type="file" id="imageInput" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="preview-wrap" id="previewWrap">
+        <p class="small">업로드 미리보기</p>
+        <img id="previewImage" alt="그림 미리보기" />
+      </div>
+
+      <div class="button-row">
+        <button class="primary" onclick="analyzeDrawing()">AI 분석하기</button>
+        <button class="secondary" onclick="resetForm()">입력 초기화</button>
+        <button class="danger" onclick="clearHistory()">기록 전체 삭제</button>
+      </div>
+
+      <div class="status" id="statusBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>이번 분석 결과</h2>
+      <div class="result-grid">
+        <div class="result-box">
+          <h3>그림 설명</h3>
+          <p id="descriptionResult">아직 분석 결과가 없습니다.</p>
+        </div>
+
+        <div class="result-box">
+          <h3>감정 / 표현 해석</h3>
+          <p id="emotionResult">아직 분석 결과가 없습니다.</p>
+        </div>
+
+        <div class="result-box full">
+          <h3>부모에게 코멘트</h3>
+          <p id="parentCommentResult">아직 분석 결과가 없습니다.</p>
+        </div>
+      </div>
+
+      <p class="small" style="margin-top:14px;">
+        이 결과는 교육적 참고용입니다. 아이의 심리 상태를 의학적으로 진단하는 용도가 아닙니다.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>성장 기록</h2>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    let drawingHistory = JSON.parse(localStorage.getItem("drawingHistory")) || [];
+
+    const imageInput = document.getElementById("imageInput");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImage = document.getElementById("previewImage");
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (!file) {
+        previewWrap.style.display = "none";
+        previewImage.src = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImage.src = e.target.result;
+        previewWrap.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function showStatus(message) {
+      const box = document.getElementById("statusBox");
+      box.textContent = message;
+      box.style.display = "block";
+    }
+
+    function clearStatus() {
+      const box = document.getElementById("statusBox");
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    function resetForm() {
+      document.getElementById("childName").value = "";
+      document.getElementById("childAge").value = "";
+      document.getElementById("drawingTitle").value = "";
+      document.getElementById("imageInput").value = "";
+      previewWrap.style.display = "none";
+      previewImage.src = "";
+      clearStatus();
+    }
+
+    function clearCurrentResult() {
+      document.getElementById("descriptionResult").textContent = "아직 분석 결과가 없습니다.";
+      document.getElementById("emotionResult").textContent = "아직 분석 결과가 없습니다.";
+      document.getElementById("parentCommentResult").textContent = "아직 분석 결과가 없습니다.";
+    }
+
+    function saveHistory() {
+      localStorage.setItem("drawingHistory", JSON.stringify(drawingHistory));
+    }
+
+    function clearHistory() {
+      const ok = confirm("저장된 성장 기록을 모두 삭제하시겠습니까?");
+      if (!ok) return;
+
+      drawingHistory = [];
+      saveHistory();
+      renderHistory();
+      clearCurrentResult();
+      showStatus("성장 기록이 모두 삭제되었습니다.");
+    }
+
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      const year = d.getFullYear();
+      const month = d.getMonth() + 1;
+      const day = d.getDate();
+      let hour = d.getHours();
+      const minute = String(d.getMinutes()).padStart(2, "0");
+      const ampm = hour >= 12 ? "오후" : "오전";
+      hour = hour % 12 || 12;
+      return `${year}년 ${month}월 ${day}일 ${ampm} ${hour}시 ${minute}분`;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+
+      if (drawingHistory.length === 0) {
+        list.innerHTML = '<div class="empty">아직 저장된 성장 기록이 없습니다.</div>';
+        return;
+      }
+
+      list.innerHTML = drawingHistory
+        .slice()
+        .reverse()
+        .map((item) => `
+          <div class="history-item">
+            <div class="history-top">
+              <div>
+                <strong>${escapeHtml(item.childName || "이름 없음")}</strong>
+                <span class="badge">${escapeHtml(item.childAge || "나이 없음")}</span>
+                <span class="badge">${escapeHtml(item.drawingTitle || "제목 없음")}</span>
+              </div>
+              <div class="small">${formatDateTime(item.createdAt)}</div>
+            </div>
+
+            <div class="history-image">
+              <img src="${item.imageData}" alt="저장된 그림" />
+            </div>
+
+            <div class="history-grid">
+              <div class="history-box">
+                <h3>그림 설명</h3>
+                <div>${escapeHtml(item.description)}</div>
+              </div>
+              <div class="history-box">
+                <h3>감정 / 표현 해석</h3>
+                <div>${escapeHtml(item.emotion)}</div>
+              </div>
+              <div class="history-box" style="grid-column:1/-1;">
+                <h3>부모에게 코멘트</h3>
+                <div>${escapeHtml(item.parentComment)}</div>
+              </div>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    async function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function analyzeDrawing() {
+      const childName = document.getElementById("childName").value.trim();
+      const childAge = document.getElementById("childAge").value.trim();
+      const drawingTitle = document.getElementById("drawingTitle").value.trim();
+      const file = document.getElementById("imageInput").files[0];
+
+      if (!childName) {
+        alert("아이 이름을 입력해주세요.");
+        return;
+      }
+
+      if (!file) {
+        alert("그림 사진을 업로드해주세요.");
+        return;
+      }
+
+      showStatus("AI가 그림을 분석하고 있습니다...");
+      document.getElementById("descriptionResult").textContent = "분석 중입니다...";
+      document.getElementById("emotionResult").textContent = "분석 중입니다...";
+      document.getElementById("parentCommentResult").textContent = "분석 중입니다...";
+
+      try {
+        const imageData = await fileToDataURL(file);
+
+        const response = await fetch("/.netlify/functions/analyze-drawing", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            childName,
+            childAge,
+            drawingTitle,
+            imageData
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "AI 분석 중 오류가 발생했습니다.");
+        }
+
+        document.getElementById("descriptionResult").textContent = data.description;
+        document.getElementById("emotionResult").textContent = data.emotion;
+        document.getElementById("parentCommentResult").textContent = data.parentComment;
+
+        drawingHistory.push({
+          id: Date.now(),
+          childName,
+          childAge,
+          drawingTitle,
+          imageData,
+          description: data.description,
+          emotion: data.emotion,
+          parentComment: data.parentComment,
+          createdAt: new Date().toISOString()
+        });
+
+        saveHistory();
+        renderHistory();
+        showStatus("분석이 완료되었고 성장 기록에 저장되었습니다.");
+      } catch (error) {
+        document.getElementById("descriptionResult").textContent = "분석 실패";
+        document.getElementById("emotionResult").textContent = "분석 실패";
+        document.getElementById("parentCommentResult").textContent = error.message;
+        showStatus("오류: " + error.message);
+      }
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
